@@ -29,7 +29,7 @@ interface Project extends ClubInfo {
 
 const THEME_BLUE = "#4B75BA";
 
-// 💡 깃허브 페이지 서브 경로를 대응하기 위한 유틸리티 함수
+// 💡 깃허브 페이지 서브 경로 대응 유틸 함수
 const getAssetUrl = (path: string) => {
   const base = import.meta.env.BASE_URL || "/";
   return `${base}${path.startsWith('/') ? path.slice(1) : path}`;
@@ -43,7 +43,9 @@ export default function App() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const fetchCSV = (url: string) => new Promise((resolve) => Papa.parse(url, { download: true, header: true, complete: resolve }));
+      const fetchCSV = (url: string) => new Promise((resolve) => {
+        Papa.parse(url, { download: true, header: true, complete: (results) => resolve(results) });
+      });
       try {
         const [resProjects, resClubs] = await Promise.all([fetchCSV(PROJECTS_URL), fetchCSV(CLUBS_URL)]) as any[];
         const combinedData = (resProjects.data as any[])
@@ -77,7 +79,6 @@ function Header() {
   return (
     <header className="max-w-[1600px] mx-auto px-6 md:px-16 pt-12 md:pt-20 flex flex-row justify-between items-start mb-24 md:mb-48">
       <Link to="/" className="w-[60%] md:w-[380px]">
-        {/* 💡 getAssetUrl 적용 */}
         <img src={getAssetUrl("mainlogo.png")} alt="Be-Side Logo" className="w-full h-auto object-contain" />
       </Link>
       <div className="flex flex-col items-end gap-16">
@@ -105,7 +106,8 @@ function Header() {
 function HomeView({ projects }: { projects: Project[] }) {
   if (projects.length === 0) return null;
   const autoplayRef = useRef(Autoplay({ delay: 4000, stopOnInteraction: false }));
-  const [emblaRef] = useEmblaCarousel({ align: 'start', loop: true, dragFree: true, duration: 25, friction: 0.9 }, [autoplayRef.current]);
+  // 💡 friction 제거됨 (최신 버전 문법 준수)
+  const [emblaRef] = useEmblaCarousel({ align: 'start', loop: true, dragFree: true, duration: 25 }, [autoplayRef.current]);
   return (
     <div className="animate-in fade-in duration-700">
       <main className="max-w-[1600px] mx-auto px-6 md:px-16 pb-32">
